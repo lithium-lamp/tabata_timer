@@ -168,8 +168,9 @@ function TabataForm({
     const restRemainingSeconds = restSeconds % 60;
 
     const totalTime = workSeconds * roundCount + restSeconds * (roundCount - 1);
+    const totalTimeString = !(workSeconds <= 0 || restSeconds <= 0 || roundCount <= 0) ? `${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}` : '0:00';
 
-    return `${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} | ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} | ${roundCount} => ${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}`;
+    return `${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} | ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} | ${roundCount} => ${totalTimeString}`;
   }
 
   return (

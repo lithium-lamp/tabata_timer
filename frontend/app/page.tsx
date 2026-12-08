@@ -4,16 +4,16 @@ import TabataHandler from "@/ui/TabataHandler";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-sky-800 p-10">
+    <main className="min-h-screen bg-linear-to-b from-sky-700 to-sky-800 p-10">
       <div className="mx-auto max-w-4xl">
         <div className="w-full max-w-4xl mx-auto mb-8">
-          <h1 className="mb-8 text-6xl font-bold text-gray-100 underline underline-offset-8 italic">
+          <h1 className="mb-8 text-6xl font-bold text-gray-100 underline underline-offset-8 italic text-shadow-lg">
             Tabata Timer
           </h1>
         </div>
 
         <div className="w-full max-w-4xl mx-auto mb-4">
-          <h2 className="mb-4 text-4xl font-semibold text-gray-200 italic">
+          <h2 className="mb-4 text-4xl font-semibold text-gray-200 italic text-shadow-lg">
             Timer
           </h2>
 
@@ -21,7 +21,7 @@ export default function Home() {
         </div>
 
         <div className="w-full max-w-4xl mx-auto">
-          <h2 className="mb-4 text-4xl font-semibold text-gray-200 italic">
+          <h2 className="mb-4 text-4xl font-semibold text-gray-200 italic text-shadow-lg">
             Recent Tabatas
           </h2>
 
@@ -60,7 +60,7 @@ async function getTabatas({pageNumber, pageSize }: {pageNumber: number, pageSize
 }
 
 async function TabataCards() {
-  const pageSize = 1;
+  const pageSize = 10;
   const initialData = await getTabatas({ pageNumber: 1, pageSize });
 
   return (

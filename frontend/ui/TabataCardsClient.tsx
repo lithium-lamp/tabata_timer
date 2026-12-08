@@ -67,17 +67,18 @@ export default function TabataCardsClient({
       const restRemainingSeconds = restSeconds % 60;
 
       const totalTime = workSeconds * roundCount + restSeconds * (roundCount - 1);
+      const totalTimeString = !(workSeconds <= 0 || restSeconds <= 0 || roundCount <= 0) ? `${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}` : '0:00';
 
-      return `${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} | ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} | ${roundCount} => ${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}`;
+      return `${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} | ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} | ${roundCount} => ${totalTimeString}`;
     }
 
   return (
     <div className="space-y-4 mx-auto w-full">
       {tabatas.map((tabata: Tabata) => (
         <div className="w-full max-w-xl  flex items-center gap-3 rounded-4xl bg-linear-to-b from-orange-300 to-orange-400 p-6 shadow border-2 border-gray-800" key={tabata.id}>
-          <div className="size-12 bg-linear-to-b from-gray-700 to-gray-800 rounded-xl border-2 border-gray-800 flex justify-center items-center">
+          <button className="size-12 bg-linear-to-b from-gray-700 to-gray-800 rounded-xl border-2 border-gray-800 flex justify-center items-center">
             <TimerReset className="size-6 text-gray-200" />
-          </div>
+          </button>
           
           <div>
             <h3 className="text-lg font-semibold">{timerString({workSeconds: tabata.workSeconds, restSeconds: tabata.restSeconds, roundCount: tabata.roundCount})}</h3>
