@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import TabataCardsClient from "../ui/TabataCardsClient";
+import TabataHandler from "@/ui/TabataHandler";
 
 export default function Home() {
   return (
@@ -12,11 +14,13 @@ export default function Home() {
           Your Tabatas
         </h2>
 
-        <div className="space-y-4">
+        <div className="space-y-4 mb-8">
           <Suspense fallback={<div>Loading tabatas...</div>}>
             <TabataCards />
           </Suspense>
         </div>
+
+        <TabataHandler />
       </div>
     </main>
   );
@@ -30,9 +34,9 @@ interface Tabata {
   createdAtUtc: string;
 }
 
-async function getTabatas(): Promise<Tabata[]> {
+async function getTabatas({pageNumber, pageSize }: {pageNumber: number, pageSize: number}): Promise<{ tabatas: Tabata[], totalPages: number }> {
   const response = await fetch(
-    `${process.env.API_URL}/api/tabatas`,
+    `${process.env.API_URL}/api/tabatas?pageNumber=${pageNumber}&pageSize=${pageSize}`,
     {
       cache: "no-store",
     }
@@ -46,27 +50,15 @@ async function getTabatas(): Promise<Tabata[]> {
 }
 
 async function TabataCards() {
-  const tabatas: Tabata[] = await getTabatas();
+  const pageSize = 1;
+  const initialData = await getTabatas({ pageNumber: 1, pageSize });
 
   return (
-    <>
-      {tabatas.map((tabata: Tabata) => (
-        <TabataCard tabata={tabata} key={tabata.id} />
-      ))}
-    </>
-  );
-}
-
-function TabataCard({ tabata }: { tabata: Tabata }) {
-  return (
-    <div className="rounded-lg bg-white p-6 shadow-sm">
-        <h3 className="text-lg font-semibold">
-          Tabata {tabata.id}
-        </h3>
-
-        <p className="mt-2 text-gray-600">
-          Rounds: {tabata.roundCount} | Work: {tabata.workSeconds}s | Rest: {tabata.restSeconds}s
-        </p>
-    </div>
+    <TabataCardsClient
+      apiUrl={process.env.API_URL || ""}
+      initialTabatas={initialData.tabatas}
+      initialTotalPages={initialData.totalPages}
+      pageSize={pageSize}
+    />
   );
 }

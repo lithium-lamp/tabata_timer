@@ -17,10 +17,17 @@ public class TabatasController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetTabatas()
+    public async Task<IActionResult> GetTabatas(int pageNumber = 1, int pageSize = 10)
     {
-        var tabatas = await _context.Tabatas.ToListAsync();
+        var totalCount = await _context.Tabatas.CountAsync();
+        var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
-        return Ok(tabatas);
+        var tabatas = await _context.Tabatas
+            .OrderBy(t => t.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return Ok(new { Tabatas = tabatas, TotalPages = totalPages });
     }
 }
