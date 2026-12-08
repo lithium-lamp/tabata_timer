@@ -4,23 +4,33 @@ import TabataHandler from "@/ui/TabataHandler";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-100 p-10">
+    <main className="min-h-screen bg-sky-800 p-10">
       <div className="mx-auto max-w-4xl">
-        <h1 className="mb-8 text-3xl font-bold text-gray-900">
-          Tabata Timer
-        </h1>
-
-        <h2 className="mb-4 text-xl font-semibold text-gray-700">
-          Your Tabatas
-        </h2>
-
-        <div className="space-y-4 mb-8">
-          <Suspense fallback={<div>Loading tabatas...</div>}>
-            <TabataCards />
-          </Suspense>
+        <div className="w-full max-w-4xl mx-auto mb-8">
+          <h1 className="mb-8 text-6xl font-bold text-gray-100 underline underline-offset-8 italic">
+            Tabata Timer
+          </h1>
         </div>
 
-        <TabataHandler />
+        <div className="w-full max-w-4xl mx-auto mb-4">
+          <h2 className="mb-4 text-4xl font-semibold text-gray-200 italic">
+            Timer
+          </h2>
+
+          <TabataHandler />
+        </div>
+
+        <div className="w-full max-w-4xl mx-auto">
+          <h2 className="mb-4 text-4xl font-semibold text-gray-200 italic">
+            Recent Tabatas
+          </h2>
+
+          <div className="space-y-4 mb-8">
+            <Suspense fallback={<div>Loading tabatas...</div>}>
+              <TabataCards />
+            </Suspense>
+          </div>
+        </div>
       </div>
     </main>
   );

@@ -1,6 +1,6 @@
 'use client'
 
-import { Pause, Timer, TimerOff } from "lucide-react";
+import { Pause, Play, Timer, TimerOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function TabataHandler() {
@@ -11,7 +11,7 @@ export default function TabataHandler() {
   const [roundCount, setRoundCount] = useState(0); 
 
   return (
-    <div className="bg-linear-to-b from-orange-300 to-orange-400 shadow-lg border-2 p-6 rounded-4xl border-gray-800 mx-auto w-fit max-w-4xl">
+    <div className="bg-linear-to-b from-orange-300 to-orange-400 shadow-lg border-2 p-6 rounded-4xl border-gray-800 w-fit max-w-4xl">
       <div className="relative">
         <TabataForm
           timerStarted={timerStarted}
@@ -44,14 +44,20 @@ function TabataTimer({setTimerStarted, workSeconds, restSeconds, roundCount}: {s
   const [isWorkPhase, setIsWorkPhase] = useState(true);
   const [timeLeft, setTimeLeft] = useState(workSeconds);
 
+  const [isPaused, setIsPaused] = useState(false);
+  const [finished, setFinished] = useState(false);
+
   useEffect(() => {
-    if (timeLeft <= 0) {
+    if (finished) return;
+    
+    if (!isPaused && timeLeft <= 0) {
       if (isWorkPhase) {
         if (currentRound < roundCount) {
           setIsWorkPhase(false);
           setTimeLeft(restSeconds);
         } else {
-          setTimerStarted(false);
+          setFinished(true);
+          return;
         }
       } else {
         setCurrentRound((prevRound) => prevRound + 1);
@@ -61,44 +67,75 @@ function TabataTimer({setTimerStarted, workSeconds, restSeconds, roundCount}: {s
     }
 
     const timerId = setInterval(() => {
-      setTimeLeft((prevTime) => prevTime - 1);
+      if (!isPaused) {
+        setTimeLeft((prevTime) => prevTime - 1);
+      }
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [timeLeft, isWorkPhase, currentRound, roundCount, workSeconds, restSeconds, setTimerStarted]);
+  }, [isPaused, timeLeft, isWorkPhase, currentRound, roundCount, workSeconds, restSeconds, setTimerStarted]);
+
+  useEffect(() => {
+    if (!finished) return;
+
+    const timeoutId = setTimeout(() => setTimerStarted(false), 3000);
+    return () => clearTimeout(timeoutId);
+  }, [finished, setTimerStarted]);
   
   return (
-    <div className="flex flex-col h-full items-center justify-center">
-      <p className="text-gray-800 font-semibold">
-        Work: {workSeconds}s | Rest: {restSeconds}s | Rounds: {roundCount}
-      </p>
+    <>
+    {finished ? (
+    <div className="flex flex-col h-full items-center justify-center gap-2">
+      <h1 className="w-full text-center text-2xl font-bold text-gray-800">Nice work!</h1>
+      <h1 className="w-full text-center text-xl font-bold text-gray-800">Returning to main menu...</h1>
+    </div>
+    ) : (
+    <div className="flex flex-col h-full items-center justify-center gap-2">
+      <div className="relative flex-1">
+        <div className="h-full flex flex-col items-center justify-center">
+          <p className="text-gray-800 font-semibold text-center">
+            Work: {workSeconds}s | Rest: {restSeconds}s | Rounds: {roundCount}
+          </p>
 
-        <div className=" w-full my-auto">
-          <h1 className="w-full text-center text-2xl font-bold text-gray-800">Round {currentRound}/{roundCount}</h1>
+            <div className=" w-full my-auto relative">
+              { isPaused &&
+              <div className="z-1 absolute -left-10 -right-10 bottom-0 top-0 flex justify-center items-center">
+                <div className="w-full h-full shadow-lg p-4 border-2 rounded-sm bg-gray-200 flex flex-col justify-center items-center">
+                  <Pause className="text-gray-800 size-16" />
+                  <h1 className="w-full text-center text-4xl font-bold text-gray-800">Paused</h1>
+                </div>
+              </div>
+              }
 
-          <h1 className="w-full text-center text-4xl font-bold text-gray-800">
-            {timeLeft}s {isWorkPhase ? "work" : "rest"}
-          </h1>
+              <h1 className="w-full text-center text-2xl font-bold text-gray-800">Round {currentRound} / {roundCount}</h1>
 
-          <div className="mt-4  flex-none w-full">
-            <progress
-              className="w-full h-8 [&::-webkit-progress-bar]:border-2 [&::-webkit-progress-bar]:border-gray-800 [&::-webkit-progress-bar]:shadow [&::-webkit-progress-bar]:rounded-lg [&::-webkit-progress-value]:rounded-lg  [&::-webkit-progress-bar]:bg-gray-800  [&::-moz-progress-bar]:bg-gray-200 [&::-webkit-progress-value]:bg-gray-200"
-              value={isWorkPhase ? workSeconds - timeLeft : restSeconds - timeLeft}
-              max={isWorkPhase ? workSeconds : restSeconds}
-            />
+              <h1 className="w-full text-center text-4xl font-bold text-gray-800">
+                {timeLeft}s <span className={isWorkPhase ? "text-green-700" : "text-blue-700"}>
+                  {isWorkPhase ? "work" : "rest"}
+                </span>
+              </h1>
+
+              <div className="mt-2 flex-none w-full h-8">
+                <progress
+                  className="w-full h-full [&::-webkit-progress-bar]:border-2 [&::-webkit-progress-bar]:border-gray-800 [&::-webkit-progress-bar]:shadow [&::-webkit-progress-bar]:rounded-lg [&::-webkit-progress-value]:rounded-[7px] [&::-webkit-progress-bar]:bg-gray-800 [&::-moz-progress-bar]:bg-gray-200 [&::-webkit-progress-value]:bg-gray-200"
+                  value={isWorkPhase ? workSeconds - timeLeft : restSeconds - timeLeft}
+                  max={isWorkPhase ? workSeconds : restSeconds}
+                />
+              </div>
           </div>
+        </div>
       </div>
 
       <div className="w-full flex gap-2">
-        <button onClick={() => setTimerStarted(false)} className="flex flex-col items-center w-full shadow-sm rounded-lg border-2 bg-linear-to-b from-gray-700 to-gray-800 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50">
-          <Pause className="inline-block size-6" strokeWidth={2} />
+        <button onClick={() => setIsPaused(!isPaused)} className="flex flex-col items-center w-full shadow-sm rounded-lg border-2 bg-linear-to-b from-gray-700 to-gray-800 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50">
+          {isPaused ? <Play className="inline-block size-6" strokeWidth={2} /> : <Pause className="inline-block size-6" strokeWidth={2} />}
           
           <div className="">
-              <h3 className="text-left text-lg font-semibold text-gray-200">Pause</h3>
+              <h3 className="text-left text-lg font-semibold text-gray-200">{isPaused ? "Resume" : "Pause"}</h3>
           </div>
         </button>
 
-        <button onClick={() => setTimerStarted(false)} className="flex flex-col justify-center items-center w-fit mx-auto shadow-sm rounded-lg border-2 bg-linear-to-b from-red-600 to-red-700 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50">
+        <button disabled={isPaused} onClick={() => setTimerStarted(false)} className="flex flex-col justify-center items-center w-fit mx-auto shadow-sm rounded-lg border-2 bg-linear-to-b from-red-600 to-red-700 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50">
           <TimerOff className="inline-block size-6" strokeWidth={2} />
           
           <div className="">
@@ -107,6 +144,8 @@ function TabataTimer({setTimerStarted, workSeconds, restSeconds, roundCount}: {s
         </button>
       </div>
     </div>
+    )}
+    </>
   );
 }
 
@@ -130,7 +169,7 @@ function TabataForm({
 
     const totalTime = workSeconds * roundCount + restSeconds * (roundCount - 1);
 
-    return `${roundCount} x ${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} / ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} => ${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}`;
+    return `${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} | ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} | ${roundCount} => ${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}`;
   }
 
   return (
@@ -196,7 +235,7 @@ function TabataForm({
         
         <h3 className="text-center text-base font-semibold text-gray-800 ">{timerString()}</h3>
 
-        <button type="submit" className="flex flex-col items-center w-full shadow-sm rounded-lg border-2 bg-linear-to-b from-gray-700 to-gray-800 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50">
+        <button type="submit" disabled={timerStarted || roundCount <= 0 || workSeconds <= 0 || restSeconds <= 0} className="flex flex-col items-center w-full shadow-sm rounded-lg border-2 bg-linear-to-b from-gray-700 to-gray-800 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50">
           <Timer className="inline-block size-6" strokeWidth={2} />
           <div className="">
               <h3 className="text-left text-lg font-semibold text-gray-200">Start timer</h3>

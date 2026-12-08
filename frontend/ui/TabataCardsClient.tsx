@@ -1,5 +1,6 @@
 "use client";
 
+import { Play, TimerReset } from "lucide-react";
 import { useState } from "react";
 
 interface Tabata {
@@ -59,30 +60,49 @@ export default function TabataCardsClient({
     }
   }
 
+    function timerString({workSeconds, restSeconds, roundCount}: {workSeconds: number, restSeconds: number, roundCount: number}) {
+      const workMinutes = Math.floor(workSeconds / 60);
+      const workRemainingSeconds = workSeconds % 60;
+      const restMinutes = Math.floor(restSeconds / 60);
+      const restRemainingSeconds = restSeconds % 60;
+
+      const totalTime = workSeconds * roundCount + restSeconds * (roundCount - 1);
+
+      return `${workMinutes}:${workRemainingSeconds.toString().padStart(2, '0')} | ${restMinutes}:${restRemainingSeconds.toString().padStart(2, '0')} | ${roundCount} => ${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}`;
+    }
+
   return (
-    <>
-      {tabatas.map((tabata) => (
-        <div className="rounded-lg bg-white p-6 shadow-sm" key={tabata.id}>
-          <h3 className="text-lg font-semibold">Tabata {tabata.id}</h3>
-          <p className="mt-2 text-gray-600">
-            Rounds: {tabata.roundCount} | Work: {tabata.workSeconds}s | Rest:{" "}
-            {tabata.restSeconds}s
-          </p>
+    <div className="space-y-4 mx-auto w-full">
+      {tabatas.map((tabata: Tabata) => (
+        <div className="w-full max-w-xl  flex items-center gap-3 rounded-4xl bg-linear-to-b from-orange-300 to-orange-400 p-6 shadow border-2 border-gray-800" key={tabata.id}>
+          <div className="size-12 bg-linear-to-b from-gray-700 to-gray-800 rounded-xl border-2 border-gray-800 flex justify-center items-center">
+            <TimerReset className="size-6 text-gray-200" />
+          </div>
+          
+          <div>
+            <h3 className="text-lg font-semibold">{timerString({workSeconds: tabata.workSeconds, restSeconds: tabata.restSeconds, roundCount: tabata.roundCount})}</h3>
+
+            <p className="text-gray-800 font-semibold">
+              Work: {tabata.workSeconds}s | Rest: {tabata.restSeconds}s | Rounds: {tabata.roundCount}
+            </p>
+          </div>
         </div>
       ))}
 
       {error && <p role="alert" className="text-red-600">{error}</p>}
 
       {pageNumber < totalPages && (
-        <button
-          className="shadow-sm w-full max-w-4xl rounded-lg bg-gray-200 px-4 py-2 font-semibold text-gray-600 disabled:opacity-50"
-          disabled={isLoading}
-          onClick={loadMore}
-          type="button"
-        >
-          {isLoading ? "Loading..." : "Load more"}
-        </button>
+        <div className="w-full">
+          <button
+            className="shadow w-full max-w-xl rounded-2xl bg-linear-to-b from-gray-700 to-gray-800 border-2 border-gray-800 px-4 py-2 font-semibold text-gray-200 disabled:opacity-50 text-xl"
+            disabled={isLoading}
+            onClick={loadMore}
+            type="button"
+          >
+            {isLoading ? "Loading..." : "Load more tabatas"}
+          </button>
+        </div>
       )}
-    </>
+    </div>
   );
 }
