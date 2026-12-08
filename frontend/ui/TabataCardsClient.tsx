@@ -1,15 +1,10 @@
 "use client";
 
-import { Play, TimerReset } from "lucide-react";
+import { TimerReset } from "lucide-react";
 import { useState } from "react";
 
-interface Tabata {
-  id: number;
-  roundCount: number;
-  workSeconds: number;
-  restSeconds: number;
-  createdAtUtc: string;
-}
+import { Tabata } from "@/helpers/Tabata";
+import { useTabataSettings } from "../helpers/TabataSettingsContext";
 
 interface TabataCardsClientProps {
   apiUrl: string;
@@ -22,8 +17,9 @@ export default function TabataCardsClient({
   apiUrl,
   initialTabatas,
   initialTotalPages,
-  pageSize,
+  pageSize
 }: TabataCardsClientProps) {
+  const { settings, setSettings } = useTabataSettings();
   const [tabatas, setTabatas] = useState(initialTabatas);
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState(initialTotalPages);
@@ -75,19 +71,34 @@ export default function TabataCardsClient({
   return (
     <div className="space-y-4 mx-auto w-full">
       {tabatas.map((tabata: Tabata) => (
-        <div className="w-full max-w-xl  flex items-center gap-3 rounded-4xl bg-linear-to-b from-orange-300 to-orange-400 p-6 shadow border-2 border-gray-800" key={tabata.id}>
-          <button className="size-12 bg-linear-to-b from-gray-700 to-gray-800 rounded-xl border-2 border-gray-800 flex justify-center items-center">
+        <button
+          type="button"
+          onClick={() => {
+              if (!settings.timerStarted) {
+                setSettings({
+                  timerStarted: false,
+                  workSeconds: tabata.workSeconds,
+                  restSeconds: tabata.restSeconds,
+                  roundCount: tabata.roundCount,
+                });
+              }
+            }
+          }
+          className="w-full max-w-xl flex items-center gap-3 rounded-4xl bg-linear-to-b from-orange-300 to-orange-400 p-6 shadow border-2 border-gray-800"
+          key={tabata.id}
+        >
+          <div className="size-12 bg-linear-to-b from-gray-700 to-gray-800 rounded-xl border-2 border-gray-800 flex justify-center items-center">
             <TimerReset className="size-6 text-gray-200" />
-          </button>
+          </div>
           
           <div>
-            <h3 className="text-lg font-semibold">{timerString({workSeconds: tabata.workSeconds, restSeconds: tabata.restSeconds, roundCount: tabata.roundCount})}</h3>
+            <h3 className="text-left text-lg font-semibold">{timerString({workSeconds: tabata.workSeconds, restSeconds: tabata.restSeconds, roundCount: tabata.roundCount})}</h3>
 
             <p className="text-gray-800 font-semibold">
               Work: {tabata.workSeconds}s | Rest: {tabata.restSeconds}s | Rounds: {tabata.roundCount}
             </p>
           </div>
-        </div>
+        </button>
       ))}
 
       {error && <p role="alert" className="text-red-600">{error}</p>}

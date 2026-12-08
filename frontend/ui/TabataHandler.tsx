@@ -2,13 +2,58 @@
 
 import { Pause, Play, Timer, TimerOff } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTabataSettings } from "../helpers/TabataSettingsContext";
 
-export default function TabataHandler() {
+export default function TabataHandler({apiUrl}: {apiUrl: string}) {
   const [timerStarted, setTimerStarted] = useState(false);
+  const { settings, setSettings } = useTabataSettings();
+  const { workSeconds, restSeconds, roundCount } = settings;
 
-  const [workSeconds, setWorkSeconds] = useState(0);
-  const [restSeconds, setRestSeconds] = useState(0);
-  const [roundCount, setRoundCount] = useState(0); 
+  const [error, setError] = useState<string | null>(null);
+
+  async function insert({workSeconds, restSeconds, roundCount}: { workSeconds: number, restSeconds: number, roundCount: number} ) {
+    setError(null);
+
+    try {
+      fetch(
+        `${apiUrl}/api/tabatas`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            RoundCount: roundCount,
+            WorkSeconds: workSeconds,
+            RestSeconds: restSeconds,
+          }),
+          headers: {
+            'Accept': 'application/json, text/plain, */*',
+            'Content-Type': 'application/json'
+          }
+        }
+      ).then(res => res.json())
+      .then(res => alert(res.message));
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Failed to create a new tabata"
+      );
+    }
+  }
+
+  useEffect(() => {
+    setSettings({
+      timerStarted: timerStarted,
+      workSeconds: settings.workSeconds,
+      restSeconds: settings.restSeconds,
+      roundCount: settings.roundCount,
+    });
+
+    const tabata: { workSeconds: number, restSeconds: number, roundCount: number} = {
+      workSeconds: settings.workSeconds,
+      restSeconds: settings.restSeconds,
+      roundCount: settings.roundCount
+    };
+
+    if (timerStarted) insert(tabata);
+  }, [timerStarted]);
 
   return (
     <div className="bg-linear-to-b from-orange-300 to-orange-400 shadow-lg border-2 p-6 rounded-4xl border-gray-800 w-fit max-w-4xl">
@@ -17,11 +62,17 @@ export default function TabataHandler() {
           timerStarted={timerStarted}
           setTimerStarted={setTimerStarted}
           workSeconds={workSeconds}
-          setWorkSeconds={setWorkSeconds}
+          setWorkSeconds={(value) =>
+            setSettings((current) => ({ ...current, workSeconds: value }))
+          }
           restSeconds={restSeconds}
-          setRestSeconds={setRestSeconds}
+          setRestSeconds={(value) =>
+            setSettings((current) => ({ ...current, restSeconds: value }))
+          }
           roundCount={roundCount}
-          setRoundCount={setRoundCount}
+          setRoundCount={(value) =>
+            setSettings((current) => ({ ...current, roundCount: value }))
+          }
         />
 
         {timerStarted && (
